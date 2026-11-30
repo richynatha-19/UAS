@@ -53,7 +53,7 @@ function tampilkanKatalogKayu(data: Kayu[]): void {
   }
 
   for (let i: number = 0; i < data.length; i++) {
-    const item: Kayu = data[i];
+    const item: Kayu = data[i]!;
     const statusTeks: string = item.tersedia ? "Tersedia" : "Habis";
     console.log(
       `${i + 1}. [${item.id}] ${item.jenis} | Grade ${item.grade} | Rp${item.hargaSatuan.toLocaleString("id-ID")} | Stok: ${item.stok} (${statusTeks})`
@@ -68,9 +68,87 @@ function cariKayuById(idCari: string): Kayu | undefined {
   );
 }
 
-// Kerangka fungsi CRUD yang akan disempurnakan pada Progress 3
+// Fungsi Create (Progress 3): Menambah varian kayu baru dengan ID unik & validasi input dasar
 function tambahKayuBaru(): void {
-  console.log("\n[Info] Fitur Tambah Varian Kayu Baru siap diimplementasikan pada tahap berikutnya.");
+  console.log("\n--- TAMBAH VARIAN KAYU BARU (CREATE) ---");
+
+  // 1. Validasi Input ID Unik (tidak kosong & tidak duplikat)
+  let idBaru: string = "";
+  while (true) {
+    idBaru = readlineSync.question("Masukkan Kode ID Kayu (contoh: KY-06): ").trim().toUpperCase();
+    if (idBaru === "") {
+      console.log("[!] Error: Kode ID kayu tidak boleh kosong.");
+      continue;
+    }
+    if (cariKayuById(idBaru) !== undefined) {
+      console.log(`[!] Error: Kode ID "${idBaru}" sudah terdaftar! Gunakan ID unik lainnya.`);
+      continue;
+    }
+    break;
+  }
+
+  // 2. Validasi Input Nama Jenis Kayu (tidak boleh kosong)
+  let jenisBaru: string = "";
+  while (true) {
+    jenisBaru = readlineSync.question("Masukkan Nama Jenis Kayu (contoh: Kayu Kamper): ").trim();
+    if (jenisBaru === "") {
+      console.log("[!] Error: Nama jenis kayu tidak boleh kosong.");
+      continue;
+    }
+    break;
+  }
+
+  // 3. Validasi Input Grade Kualitas (harus A, B, atau C)
+  let gradeBaru: string = "";
+  while (true) {
+    gradeBaru = readlineSync.question("Masukkan Grade Kualitas (A / B / C): ").trim().toUpperCase();
+    if (gradeBaru !== "A" && gradeBaru !== "B" && gradeBaru !== "C") {
+      console.log("[!] Error: Grade kualitas harus berupa huruf 'A', 'B', atau 'C'.");
+      continue;
+    }
+    break;
+  }
+
+  // 4. Validasi Input Harga Satuan (bukan kosong, bukan NaN, dan tidak negatif / > 0)
+  let hargaBaru: number = 0;
+  while (true) {
+    const hargaInput: string = readlineSync.question("Masukkan Harga Satuan per Batang (Rp): ").trim();
+    hargaBaru = Number(hargaInput);
+    if (hargaInput === "" || isNaN(hargaBaru) || hargaBaru <= 0) {
+      console.log("[!] Error: Harga satuan harus berupa angka valid lebih dari 0.");
+      continue;
+    }
+    break;
+  }
+
+  // 5. Validasi Input Stok Awal (bukan kosong, bukan NaN, dan tidak negatif / >= 0)
+  let stokBaru: number = 0;
+  while (true) {
+    const stokInput: string = readlineSync.question("Masukkan Jumlah Stok Awal (batang): ").trim();
+    stokBaru = Number(stokInput);
+    if (stokInput === "" || isNaN(stokBaru) || stokBaru < 0 || !Number.isInteger(stokBaru)) {
+      console.log("[!] Error: Jumlah stok harus berupa bilangan bulat tidak negatif (0 atau lebih).");
+      continue;
+    }
+    break;
+  }
+
+  // 6. Simpan objek kayu baru ke dalam array daftarKayu menggunakan push()
+  const kayuBaru: Kayu = {
+    id: idBaru,
+    jenis: jenisBaru,
+    grade: gradeBaru,
+    hargaSatuan: hargaBaru,
+    stok: stokBaru,
+    tersedia: stokBaru > 0
+  };
+
+  daftarKayu.push(kayuBaru);
+
+  console.log("\n[SUKSES] Data varian kayu baru berhasil ditambahkan ke inventaris!");
+  console.log(
+    `Detail: [${kayuBaru.id}] ${kayuBaru.jenis} | Grade ${kayuBaru.grade} | Rp${kayuBaru.hargaSatuan.toLocaleString("id-ID")} | Stok: ${kayuBaru.stok} (${kayuBaru.tersedia ? "Tersedia" : "Habis"})`
+  );
 }
 
 function lihatDetailKayu(): void {
