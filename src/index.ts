@@ -44,7 +44,7 @@ function tampilkanDaftarMenu(): void {
   console.log("=======================================================");
 }
 
-// Fungsi untuk menampilkan seluruh daftar katalog inventaris kayu
+// Fungsi untuk menampilkan seluruh daftar katalog inventaris kayu (Read All - Progress 4)
 function tampilkanKatalogKayu(data: Kayu[]): void {
   console.log("\n--- KATALOG INVENTARIS KAYU ---");
   if (data.length === 0) {
@@ -52,13 +52,23 @@ function tampilkanKatalogKayu(data: Kayu[]): void {
     return;
   }
 
-  for (let i: number = 0; i < data.length; i++) {
-    const item: Kayu = data[i]!;
+  let nomor: number = 1;
+  let totalAsetGudang: number = 0;
+
+  // Menggunakan perulangan for...of untuk menampilkan seluruh data & menghitung total aset
+  for (const item of data) {
     const statusTeks: string = item.tersedia ? "Tersedia" : "Habis";
+    const nilaiAsetItem: number = item.hargaSatuan * item.stok;
+    totalAsetGudang += nilaiAsetItem;
+
     console.log(
-      `${i + 1}. [${item.id}] ${item.jenis} | Grade ${item.grade} | Rp${item.hargaSatuan.toLocaleString("id-ID")} | Stok: ${item.stok} (${statusTeks})`
+      `${nomor}. [${item.id}] ${item.jenis} | Grade ${item.grade} | Rp${item.hargaSatuan.toLocaleString("id-ID")} | Stok: ${item.stok} (${statusTeks}) | Aset: Rp${nilaiAsetItem.toLocaleString("id-ID")}`
     );
+    nomor++;
   }
+
+  console.log("-------------------------------------------------------");
+  console.log(`Total Varian: ${data.length} jenis | Total Nilai Aset Gudang: Rp${totalAsetGudang.toLocaleString("id-ID")}`);
 }
 
 // Fungsi helper untuk mencari satu objek kayu berdasarkan ID
@@ -151,19 +161,37 @@ function tambahKayuBaru(): void {
   );
 }
 
+// Fungsi Read Detail by ID (Progress 4): Menampilkan detail lengkap 1 data menggunakan findIndex
 function lihatDetailKayu(): void {
-  const idInput: string = readlineSync.question("Masukkan ID Kayu (contoh: KY-01): ");
-  const hasil: Kayu | undefined = cariKayuById(idInput);
-  if (!hasil) {
+  if (daftarKayu.length === 0) {
+    console.log("\n[Info] Data inventaris kayu masih kosong.");
+    return;
+  }
+
+  const idInput: string = readlineSync.question("Masukkan ID Kayu (contoh: KY-01): ").trim();
+  if (idInput === "") {
+    console.log("[!] Error: ID Kayu tidak boleh kosong.");
+    return;
+  }
+
+  const indeks: number = daftarKayu.findIndex(
+    (item: Kayu) => item.id.toLowerCase() === idInput.toLowerCase()
+  );
+
+  if (indeks === -1) {
     console.log(`[!] Data kayu dengan ID "${idInput}" tidak ditemukan.`);
     return;
   }
+
+  const hasil: Kayu = daftarKayu[indeks]!;
   console.log("\n--- DETAIL DATA KAYU ---");
+  console.log(`Indeks Array : #${indeks}`);
   console.log(`ID           : ${hasil.id}`);
   console.log(`Jenis Kayu   : ${hasil.jenis}`);
   console.log(`Grade        : ${hasil.grade}`);
   console.log(`Harga Satuan : Rp${hasil.hargaSatuan.toLocaleString("id-ID")}`);
   console.log(`Jumlah Stok  : ${hasil.stok} batang`);
+  console.log(`Total Aset   : Rp${(hasil.hargaSatuan * hasil.stok).toLocaleString("id-ID")}`);
   console.log(`Status       : ${hasil.tersedia ? "Tersedia" : "Stok Habis"}`);
 }
 
