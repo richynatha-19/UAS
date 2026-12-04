@@ -195,12 +195,146 @@ function lihatDetailKayu(): void {
   console.log(`Status       : ${hasil.tersedia ? "Tersedia" : "Stok Habis"}`);
 }
 
+// Fungsi Update (Progress 5 - Oleh: Muhammad Faizin Akbar):
+// Mengubah data berdasarkan ID, menampilkan data lama, melewati kolom kosong, & validasi input baru
 function ubahDataKayu(): void {
-  console.log("\n[Info] Fitur Ubah Data & Resupply Stok siap diimplementasikan pada tahap berikutnya.");
+  console.log("\n--- UBAH DATA & RESUPPLY STOK KAYU (UPDATE) ---");
+
+  if (daftarKayu.length === 0) {
+    console.log("[Info] Data inventaris kayu masih kosong.");
+    return;
+  }
+
+  const idInput: string = readlineSync.question("Masukkan ID Kayu yang akan diubah (contoh: KY-01): ").trim().toUpperCase();
+  if (idInput === "") {
+    console.log("[!] Error: ID Kayu tidak boleh kosong.");
+    return;
+  }
+
+  const indeks: number = daftarKayu.findIndex(
+    (item: Kayu) => item.id.toUpperCase() === idInput
+  );
+
+  if (indeks === -1) {
+    console.log(`[!] Data kayu dengan ID "${idInput}" tidak ditemukan.`);
+    return;
+  }
+
+  const kayuTarget: Kayu = daftarKayu[indeks]!;
+
+  // Menampilkan data lama sebelum perubahan
+  console.log("\nData Saat Ini:");
+  console.log(`- ID           : ${kayuTarget.id}`);
+  console.log(`- Jenis Kayu   : ${kayuTarget.jenis}`);
+  console.log(`- Grade        : ${kayuTarget.grade}`);
+  console.log(`- Harga Satuan : Rp${kayuTarget.hargaSatuan.toLocaleString("id-ID")}`);
+  console.log(`- Jumlah Stok  : ${kayuTarget.stok} batang`);
+  console.log("\n(Tekan ENTER langsung jika tidak ingin mengubah kolom tertentu)");
+
+  // 1. Ubah Nama Jenis Kayu (opsional, lewati jika kosong)
+  const jenisBaru: string = readlineSync.question(`Nama Jenis Kayu baru [${kayuTarget.jenis}]: `).trim();
+  if (jenisBaru !== "") {
+    kayuTarget.jenis = jenisBaru;
+  }
+
+  // 2. Ubah Grade Kualitas (opsional, lewati jika kosong, tetap divalidasi A/B/C)
+  while (true) {
+    const gradeBaru: string = readlineSync.question(`Grade Kualitas baru (A / B / C) [${kayuTarget.grade}]: `).trim().toUpperCase();
+    if (gradeBaru === "") {
+      break;
+    }
+    if (gradeBaru !== "A" && gradeBaru !== "B" && gradeBaru !== "C") {
+      console.log("[!] Error: Grade kualitas harus berupa huruf 'A', 'B', atau 'C'.");
+      continue;
+    }
+    kayuTarget.grade = gradeBaru;
+    break;
+  }
+
+  // 3. Ubah Harga Satuan (opsional, lewati jika kosong, tetap divalidasi > 0)
+  while (true) {
+    const hargaInput: string = readlineSync.question(`Harga Satuan baru (Rp) [${kayuTarget.hargaSatuan}]: `).trim();
+    if (hargaInput === "") {
+      break;
+    }
+    const hargaBaru: number = Number(hargaInput);
+    if (isNaN(hargaBaru) || hargaBaru <= 0) {
+      console.log("[!] Error: Harga satuan harus berupa angka valid lebih dari 0.");
+      continue;
+    }
+    kayuTarget.hargaSatuan = hargaBaru;
+    break;
+  }
+
+  // 4. Resupply / Penambahan Stok Masuk (opsional, menggunakan compound assignment +=)
+  while (true) {
+    const resupplyInput: string = readlineSync.question("Tambah Stok Masuk / Resupply (batang) [0]: ").trim();
+    if (resupplyInput === "") {
+      break;
+    }
+    const tambahStok: number = Number(resupplyInput);
+    if (isNaN(tambahStok) || tambahStok < 0 || !Number.isInteger(tambahStok)) {
+      console.log("[!] Error: Penambahan stok harus berupa bilangan bulat tidak negatif (0 atau lebih).");
+      continue;
+    }
+    kayuTarget.stok += tambahStok;
+    break;
+  }
+
+  // Perbarui status ketersediaan otomatis
+  kayuTarget.tersedia = kayuTarget.stok > 0;
+
+  console.log("\n[SUKSES] Data kayu berhasil diperbarui!");
+  console.log(
+    `Detail Terbaru: [${kayuTarget.id}] ${kayuTarget.jenis} | Grade ${kayuTarget.grade} | Rp${kayuTarget.hargaSatuan.toLocaleString("id-ID")} | Stok: ${kayuTarget.stok} (${kayuTarget.tersedia ? "Tersedia" : "Habis"})`
+  );
 }
 
+// Fungsi Delete (Progress 5 - Oleh: Muhammad Naufal Adiputra):
+// Menghapus data berdasarkan ID dengan konfirmasi Y/N menggunakan splice()
 function hapusDataKayu(): void {
-  console.log("\n[Info] Fitur Hapus Data Kayu siap diimplementasikan pada tahap berikutnya.");
+  console.log("\n--- HAPUS DATA KAYU (DELETE) ---");
+
+  if (daftarKayu.length === 0) {
+    console.log("[Info] Data inventaris kayu masih kosong.");
+    return;
+  }
+
+  const idHapus: string = readlineSync.question("Masukkan ID Kayu yang akan dihapus (contoh: KY-05): ").trim().toUpperCase();
+  if (idHapus === "") {
+    console.log("[!] Error: ID Kayu tidak boleh kosong.");
+    return;
+  }
+
+  const indeks: number = daftarKayu.findIndex(
+    (item: Kayu) => item.id.toUpperCase() === idHapus
+  );
+
+  if (indeks === -1) {
+    console.log(`[!] Data kayu dengan ID "${idHapus}" tidak ditemukan.`);
+    return;
+  }
+
+  const targetHapus: Kayu = daftarKayu[indeks]!;
+  console.log("\nData yang akan dihapus:");
+  console.log(
+    `[${targetHapus.id}] ${targetHapus.jenis} | Grade ${targetHapus.grade} | Rp${targetHapus.hargaSatuan.toLocaleString("id-ID")} | Stok: ${targetHapus.stok}`
+  );
+
+  // Konfirmasi penghapusan Y/N
+  while (true) {
+    const konfirmasi: string = readlineSync.question("Apakah Anda yakin ingin menghapus data ini? (Y/N): ").trim().toUpperCase();
+    if (konfirmasi === "Y") {
+      daftarKayu.splice(indeks, 1);
+      console.log(`[SUKSES] Data kayu [${targetHapus.id}] ${targetHapus.jenis} telah dihapus dari inventaris.`);
+      break;
+    } else if (konfirmasi === "N") {
+      console.log("[Info] Penghapusan data dibatalkan.");
+      break;
+    } else {
+      console.log("[!] Input tidak valid. Silakan ketik 'Y' untuk ya atau 'N' untuk batal.");
+    }
+  }
 }
 
 function cariDanFilterKayu(): void {
