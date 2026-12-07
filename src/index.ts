@@ -337,8 +337,84 @@ function hapusDataKayu(): void {
   }
 }
 
+// Fungsi Search & Filter (Progress 6 - Oleh: Muhammad Faizin Akbar & Muhammad Naufal Adiputra):
+// Mencari data kayu berdasarkan kata kunci nama jenis (case-insensitive) + filter tambahan grade & status stok
 function cariDanFilterKayu(): void {
-  console.log("\n[Info] Fitur Cari & Filter Kayu siap diimplementasikan pada tahap berikutnya.");
+  console.log("\n--- CARI & FILTER DATA KAYU (SEARCH) ---");
+
+  if (daftarKayu.length === 0) {
+    console.log("[Info] Data inventaris kayu masih kosong.");
+    return;
+  }
+
+  // 1. Input kata kunci nama jenis kayu (case-insensitive, boleh dikosongkan untuk menampilkan semua)
+  const kataKunci: string = readlineSync
+    .question("Masukkan kata kunci nama jenis kayu (kosongkan untuk semua): ")
+    .trim()
+    .toLowerCase();
+
+  // 2. Filter tambahan 1: Grade Kualitas (A / B / C / ENTER untuk semua)
+  let filterGrade: string = "";
+  while (true) {
+    const inputGrade: string = readlineSync
+      .question("Filter Grade Kualitas (A / B / C atau ENTER untuk semua): ")
+      .trim()
+      .toUpperCase();
+
+    if (inputGrade === "" || inputGrade === "A" || inputGrade === "B" || inputGrade === "C") {
+      filterGrade = inputGrade;
+      break;
+    }
+    console.log("[!] Error: Pilihan grade hanya 'A', 'B', 'C', atau tekan ENTER.");
+  }
+
+  // 3. Filter tambahan 2: Status Ketersediaan Stok (1 = Tersedia, 2 = Habis, ENTER = Semua)
+  let filterStatus: string = "";
+  while (true) {
+    const inputStatus: string = readlineSync
+      .question("Filter Status Stok (1 = Tersedia, 2 = Habis, ENTER = Semua): ")
+      .trim();
+
+    if (inputStatus === "" || inputStatus === "1" || inputStatus === "2") {
+      filterStatus = inputStatus;
+      break;
+    }
+    console.log("[!] Error: Pilih '1', '2', atau tekan ENTER untuk semua status.");
+  }
+
+  // 4. Penyaringan array menggunakan method filter()
+  const hasilPencarian: Kayu[] = daftarKayu.filter((item: Kayu) => {
+    const cocokNama: boolean =
+      kataKunci === "" || item.jenis.toLowerCase().includes(kataKunci);
+    const cocokGrade: boolean =
+      filterGrade === "" || item.grade.toUpperCase() === filterGrade;
+    const cocokStatus: boolean =
+      filterStatus === "" ||
+      (filterStatus === "1" && item.tersedia) ||
+      (filterStatus === "2" && !item.tersedia);
+
+    return cocokNama && cocokGrade && cocokStatus;
+  });
+
+  // 5. Menampilkan hasil pencarian lengkap dengan jumlah data ditemukan atau pesan jika nihil
+  console.log("\n--- HASIL PENCARIAN & FILTER KAYU ---");
+  if (hasilPencarian.length === 0) {
+    console.log("[Info] Tidak ditemukan data kayu yang sesuai dengan kriteria pencarian.");
+    return;
+  }
+
+  let nomor: number = 1;
+  for (const item of hasilPencarian) {
+    const statusTeks: string = item.tersedia ? "Tersedia" : "Habis";
+    const nilaiAsetItem: number = item.hargaSatuan * item.stok;
+    console.log(
+      `${nomor}. [${item.id}] ${item.jenis} | Grade ${item.grade} | Rp${item.hargaSatuan.toLocaleString("id-ID")} | Stok: ${item.stok} (${statusTeks}) | Aset: Rp${nilaiAsetItem.toLocaleString("id-ID")}`
+    );
+    nomor++;
+  }
+
+  console.log("-------------------------------------------------------");
+  console.log(`Ditemukan ${hasilPencarian.length} varian kayu yang sesuai.`);
 }
 
 // =========================================================================
